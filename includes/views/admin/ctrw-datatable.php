@@ -20,6 +20,7 @@
                 <option value="">Bulk Actions</option>
                 <option value="approve">Approve</option>
                 <option value="reject">Reject</option>
+                <option value="pending">Pending</option>
                 <option value="trash">Move to Trash</option>
                 <?php if ($current_status === 'trash'): ?>
                     <option value="delete_permanently">Delete Permanently</option>
@@ -41,24 +42,28 @@
         </div>
 
         <div class="tablenav-pages">
-            <?= paginate_links([
+            <?php 
+            echo wp_kses_post(paginate_links([
                 'base' => add_query_arg([
                     'paged' => '%#%',
-                    'review_type' => $review->review_type ?? ''
+                    'review_type' => $selected_review_type
                 ]),
                 'format' => '',
                 'prev_text' => __('«'),
                 'next_text' => __('»'),
                 'total' => $total_pages,
                 'current' => $page
-            ]) ?>
+            ])); 
+            ?>
         </div>
     </div>
 
     <table class="wp-list-table widefat fixed striped">
         <thead>
             <tr>
-                <th scope="col" class="check-column"><input type="checkbox" id="select-all" /></th>
+                <th scope="col" class="check-column">
+                    <input type="checkbox" id="select-all" aria-label="<?php esc_attr_e('Select all reviews', 'ctrw-reviews'); ?>" />
+                </th>
                 <th>Review Title</th>
                 <th>Author</th>
                 <th>Rating</th>
@@ -136,18 +141,19 @@
 
     <div class="tablenav bottom">
         <div class="tablenav-pages">
-            <?= paginate_links([
+            <?php 
+            echo wp_kses_post(paginate_links([
                 'base' => add_query_arg([
                     'paged' => '%#%',
-                    'review_type' => $_GET['review_type'] ?? ''
+                    'review_type' => $selected_review_type
                 ]),
                 'format' => '',
                 'prev_text' => __('«'),
                 'next_text' => __('»'),
                 'total' => $total_pages,
                 'current' => $page
-            ]) ?>
+            ])); 
+            ?>
         </div>
     </div>
 </form>
-

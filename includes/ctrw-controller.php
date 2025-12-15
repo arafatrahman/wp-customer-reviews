@@ -31,16 +31,17 @@ class Review_Controller {
 
         // AJAX hooks
         add_action('wp_ajax_ctrw_save_settings', [$this, 'ctrw_save_settings']);
+        
+        // Public Actions (Logged in and Logged out)
         add_action('wp_ajax_submit_review', [$this, 'submit_review']);
         add_action('wp_ajax_nopriv_submit_review', [$this, 'submit_review']);
-        add_action('wp_ajax_save_review_reply', [$this, 'save_review_reply']);
-        add_action('wp_ajax_nopriv_save_review_reply', [$this, 'save_review_reply']);
-        add_action('wp_ajax_edit_customer_review', [$this, 'edit_customer_review']);
-        add_action('wp_ajax_nopriv_edit_customer_review', [$this, 'edit_customer_review']);
-        add_action('wp_ajax_ctrw_import_review_from_others', [$this, 'ctrw_import_reviews']);
-        add_action('wp_ajax_nopriv_ctrw_import_review_from_others', [$this, 'ctrw_import_reviews']);
         add_action('wp_ajax_load_reviews_ajax', array($this, 'load_reviews_ajax_handler'));
         add_action('wp_ajax_nopriv_load_reviews_ajax', array($this, 'load_reviews_ajax_handler'));
+
+        // Admin Only Actions (Removed nopriv hooks)
+        add_action('wp_ajax_save_review_reply', [$this, 'save_review_reply']);
+        add_action('wp_ajax_edit_customer_review', [$this, 'edit_customer_review']);
+        add_action('wp_ajax_ctrw_import_review_from_others', [$this, 'ctrw_import_reviews']);
 
         // Other hooks
         add_action('save_post', [$this, 'ctrw_save_meta_box_data']);
@@ -52,6 +53,13 @@ class Review_Controller {
     }
 
     public function ctrw_import_reviews() {
+        // Security check
+        check_ajax_referer('ctrw_nonce', 'nonce');
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => __('Permission denied', 'wp_cr')]);
+            return;
+        }
+
         $importPlugin = isset($_POST['ctrw_import_review']) ? sanitize_text_field($_POST['ctrw_import_review']) : '';
         
         if ($importPlugin == 'siteReviews') {
@@ -60,6 +68,7 @@ class Review_Controller {
             $reviews = $this->model->import_reviews_from_wp_customer_reviews();
         } else {
             wp_send_json_error(['message' => __('No reviews to import', 'wp_cr')]);
+            return;
         }
         
         wp_send_json_success(['message' => __('Imported Reviews', 'wp_cr')]);
@@ -126,7 +135,7 @@ class Review_Controller {
         return (array) $links;
     }
 
-    public function add_ctrw_details_link($links, $plugin_file, $plugin_data) {
+    public function add_ctrw_details_link($links, $plugin_file, $plugin_data, $context = null) {
         if (isset($plugin_data['PluginURI']) && false !== strpos($plugin_data['PluginURI'], 'http://wordpress.org/plugins/customer-reviews/')) {
             $slug = basename($plugin_data['PluginURI']);
             unset($links[2]);
@@ -162,6 +171,10 @@ class Review_Controller {
 
     public function ctrw_save_settings() {
         check_ajax_referer('ctrw_nonce', 'security'); 
+        
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error('Permission denied');
+        }
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $settings = [
@@ -198,6 +211,7 @@ class Review_Controller {
                 }, $_POST['fields'] ?? [])
             ];
             update_option('customer_reviews_settings', $settings);
+            wp_send_json_success();
         }
     }
 
@@ -213,8 +227,10 @@ class Review_Controller {
     }
 
     private function handle_bulk_action() {
+        if (!current_user_can('manage_options')) return;
+        
         $action = sanitize_text_field($_POST['bulk_action']);
-        $review_ids = array_map('intval', $_POST['review_ids']);
+        $review_ids = isset($_POST['review_ids']) ? array_map('intval', $_POST['review_ids']) : [];
 
         if (!empty($review_ids)) {
             if ($action === 'approve') {
@@ -223,6 +239,8 @@ class Review_Controller {
                 $this->model->update_review_status($review_ids, 'reject');
             } elseif ($action === 'trash') {
                 $this->model->update_review_status($review_ids, 'trash');
+            } elseif ($action === 'pending') {
+                $this->model->update_review_status($review_ids, 'pending');
             } elseif ($action === 'delete_permanently') {
                 $this->model->delete_reviews($review_ids);
             }
@@ -266,29 +284,39 @@ class Review_Controller {
     }
 
     public function submit_review() {
-        $data = $this->sanitize_post_data($_POST);
+        // Individual sanitization instead of blanket sanitize_text_field
+        $name = sanitize_text_field($_POST['name'] ?? '');
+        $email = sanitize_email($_POST['email'] ?? '');
+        $phone = sanitize_text_field($_POST['phone'] ?? '');
+        $website = esc_url_raw($_POST['website'] ?? '');
+        $city = sanitize_text_field($_POST['city'] ?? '');
+        $state = sanitize_text_field($_POST['state'] ?? '');
+        $title = sanitize_text_field($_POST['title'] ?? '');
+        $comment = sanitize_textarea_field($_POST['comment'] ?? '');
+        $rating = max(1, min(5, intval($_POST['rating'] ?? 0)));
+        $positionid = intval($_POST['positionid'] ?? 0);
 
         $settings = get_option('customer_reviews_settings');
         $status = (isset($settings['auto_approve_reviews']) && $settings['auto_approve_reviews'] == 1) ? 'approved' : 'pending';
     
         $review_data = [
-            'name' => $data['name'],
-            'email' => $data['email'],
-            'phone' => $data['phone'],
-            'website' => $data['website'],
-            'city' => $data['city'],
-            'state' => $data['state'],
-            'rating' => intval($data['rating']),
-            'title' => $data['title'] ?? '',
-            'comment' => $data['comment'] ?? '',
+            'name' => $name,
+            'email' => $email,
+            'phone' => $phone,
+            'website' => $website,
+            'city' => $city,
+            'state' => $state,
+            'rating' => $rating,
+            'title' => $title,
+            'comment' => $comment,
             'status' => $status,
-            'positionid' => intval($data['positionid'])
+            'positionid' => $positionid
         ];
 
         $this->model->ctrw_add_review($review_data);
 
         if (!isset($settings['enable_email_notification']) || $settings['enable_email_notification']) {
-            $customerEmail = (get_option('customer_reviews_settings')['enable_customer_email_notification'] ?? false) ? $data['email'] ?? '' : '';
+            $customerEmail = (get_option('customer_reviews_settings')['enable_customer_email_notification'] ?? false) ? $email : '';
             $this->notify_admin_of_pending_review($review_data, $customerEmail);
         }
 
@@ -430,6 +458,10 @@ class Review_Controller {
     }
 
     public function save_review_reply() {
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error('Permission denied');
+        }
+
         $id = intval($_POST['review_id']);
         $reply = sanitize_textarea_field($_POST['reply_message']);
 
@@ -439,12 +471,16 @@ class Review_Controller {
     }
 
     public function edit_customer_review() {
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error('Permission denied');
+        }
+
         $id = intval($_POST['id']);
         $update_type = sanitize_text_field($_POST['update_type']);
         $name = sanitize_text_field($_POST['name']);
         $email = sanitize_email($_POST['email']);
         $phone = sanitize_text_field($_POST['phone']);
-        $website = sanitize_text_field($_POST['website']);
+        $website = esc_url_raw($_POST['website']);
         $comment = sanitize_textarea_field($_POST['comment']);
         $city = sanitize_text_field($_POST['city']);
         $state = sanitize_text_field($_POST['state']);
@@ -471,14 +507,16 @@ class Review_Controller {
             $this->model->ctrw_add_review($data);
         } else {
             $old_review = $this->model->get_review_by_id($id);
-            $old_status = $old_review->status ?? '';
+            // CORRECTION: The Model now returns an object, so we access properties using ->
+            $old_status = (isset($old_review->status)) ? $old_review->status : '';
+            
             if ($old_status != $status) {
                 $this->notify_customer_of_pending_review($email,$name,$status);
             }
             $this->model->update_review($id, $data);
         }
 
-        wp_send_json(['success' => true, 'data' => $mydata]);
+        wp_send_json(['success' => true]);
     }
 
     public function customer_reviews_form_shortcode() {
@@ -533,13 +571,23 @@ class Review_Controller {
             return;
         }
 
-        $woocommerceSettings = get_option('ctrw_woocommerce_settings', array());
-        if(!isset($woocommerceSettings['show_on_product_pages']) && $woocommerceSettings['show_on_product_pages'] != 'on'){
-            return;
+        if (class_exists('WooCommerce')) {
+            $woocommerceSettings = get_option('ctrw_woocommerce_settings', array());
+            if(!isset($woocommerceSettings['show_on_product_pages']) && $woocommerceSettings['show_on_product_pages'] != 'on'){
+                return;
+            }
         }
         
         $current_id = isset($post->ID) ? $post->ID : 0;
         $reviews = (new CTRW_Review_Model())->get_review_by_id($current_id);
+        
+        // Ensure $reviews is treated correctly if get_review_by_id returns single object vs array
+        // get_review_by_id now returns ONE row (object). 
+        // This function seems to expect multiple reviews for calculation.
+        // It should call get_reviews_by_positionid instead.
+        
+        $reviews = (new CTRW_Review_Model())->get_reviews_by_positionid($current_id);
+
         $total_reviews = count($reviews);
         $total_rating = 0;
         
@@ -610,6 +658,11 @@ class Review_Controller {
                 'reviewCount' => isset($review_count['all']) ? $review_count['all'] : '1'
             ),
         );
+        
+        // Remove empty values to clean up Schema
+        $schema = array_filter($schema, function($value) {
+            return !empty($value);
+        });
         
         echo '<script type="application/ld+json">' . wp_json_encode($schema, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . '</script>';
     }

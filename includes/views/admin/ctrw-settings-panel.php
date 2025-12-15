@@ -1,143 +1,149 @@
+<?php
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+// Security Check
+if (!current_user_can('manage_options')) {
+    wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'ctrw-reviews'));
+}
+?>
 <div class="wrap wp-review-settings-wrap">
-    <h1>Customer Review Settings</h1>
+    <h1><?php esc_html_e('Customer Review Settings', 'ctrw-reviews'); ?></h1>
 
-    
- 
     <h2 class="nav-tab-wrapper">
-        <a href="#" id="ctrw-general-tab" class="nav-tab nav-tab-active" onclick="showTab(event, 'general')">General</a>
-        <a href="#" id="ctrw-review-form-tab"class="nav-tab " onclick="showTab(event, 'review_form')">Review Form Settings</a>
-        <a href="#" id="ctrw-shortcodes-tab"class="nav-tab " onclick="showTab(event, 'display')">Shortcodes</a>
-        <a href="#" id="ctrw-schema-tab" class="nav-tab " onclick="showTab(event, 'schema')">Schema Settings</a>
-        <a href="#" id="ctrw-advanced-tab" class="nav-tab " onclick="showTab(event, 'advanced')">Advanced Settings</a>
-
+        <a href="#" id="ctrw-general-tab" class="nav-tab nav-tab-active" onclick="showTab(event, 'general')"><?php esc_html_e('General', 'ctrw-reviews'); ?></a>
+        <a href="#" id="ctrw-review-form-tab"class="nav-tab " onclick="showTab(event, 'review_form')"><?php esc_html_e('Review Form Settings', 'ctrw-reviews'); ?></a>
+        <a href="#" id="ctrw-shortcodes-tab"class="nav-tab " onclick="showTab(event, 'display')"><?php esc_html_e('Shortcodes', 'ctrw-reviews'); ?></a>
+        <a href="#" id="ctrw-schema-tab" class="nav-tab " onclick="showTab(event, 'schema')"><?php esc_html_e('Schema Settings', 'ctrw-reviews'); ?></a>
+        <a href="#" id="ctrw-advanced-tab" class="nav-tab " onclick="showTab(event, 'advanced')"><?php esc_html_e('Advanced Settings', 'ctrw-reviews'); ?></a>
     </h2>
 
-    <!-- Success message -->
     <div id="ctrw-success-msg" class="notice notice-success is-dismissible" style="display: none;">
-        <p>Customer Review Settings Saved Successfully.</p>
+        <p><?php esc_html_e('Customer Review Settings Saved Successfully.', 'ctrw-reviews'); ?></p>
     </div>
 
-    <form method="post"  id="ctrw-form-settings" class="wp-review-settings-form">
-        <!-- General Settings -->
-        <div class="form-group tab-section" id="tab-general" >
-            <h3><?php esc_html_e('General Settings', 'wp_cr'); ?></h3>
+    <div id="ctrw-error-msg" class="notice notice-error is-dismissible" style="display: none;">
+        <p><?php esc_html_e('An error occurred while saving settings.', 'ctrw-reviews'); ?></p>
+    </div>
+
+    <form method="post" id="ctrw-form-settings" class="wp-review-settings-form">
+        <div class="form-group tab-section" id="tab-general">
+            <h3><?php esc_html_e('General Settings', 'ctrw-reviews'); ?></h3>
             <div style="display: flex; flex-wrap: wrap; gap: 24px;">
                 <div style="flex: 1 1 0; min-width: 260px;">
-                    <label for="reviews_per_page"><?php esc_html_e('Reviews shown per page:', 'wp_cr'); ?></label>
+                    <label for="reviews_per_page"><?php esc_html_e('Reviews shown per page:', 'ctrw-reviews'); ?></label>
                     <input type="number" name="reviews_per_page" id="reviews_per_page" 
                         value="<?= esc_attr(get_option('customer_reviews_settings')['reviews_per_page'] ?? 12) ?>">
 
-                        <label for="reviews_per_row_slder"><?php esc_html_e('Reviews per Row:', 'wp_cr'); ?></label>
-                        <input type="number" name="reviews_per_row_slder" id="reviews_per_row_slder"
-                            value="<?= esc_attr(get_option('customer_reviews_settings')['reviews_per_row_slder'] ?? 3) ?>" min="1" max="10">
-                        <span class="ctrw-tooltip">
-                            <span class="dashicons dashicons-editor-help"></span>
-                            <span class="tooltiptext tooltip-right-msg"><?php esc_html_e('Number of reviews to display horizontally in the Slider.', 'wp_cr'); ?></span>
-                        </span>
+                    <label for="reviews_per_row_slder"><?php esc_html_e('Reviews per Row:', 'ctrw-reviews'); ?></label>
+                    <input type="number" name="reviews_per_row_slder" id="reviews_per_row_slder"
+                        value="<?= esc_attr(get_option('customer_reviews_settings')['reviews_per_row_slder'] ?? 3) ?>" min="1" max="10">
+                    <span class="ctrw-tooltip">
+                        <span class="dashicons dashicons-editor-help"></span>
+                        <span class="tooltiptext tooltip-right-msg"><?php esc_html_e('Number of reviews to display horizontally in the Slider.', 'ctrw-reviews'); ?></span>
+                    </span>
 
-                    <label for="date_format"><?php esc_html_e('Date Format:', 'wp_cr'); ?></label>
+                    <label for="date_format"><?php esc_html_e('Date Format:', 'ctrw-reviews'); ?></label>
                     <select name="date_format" id="date_format">
                         <option value="MM/DD/YYYY" <?= selected(get_option('customer_reviews_settings')['date_format'] ?? '', 'MM/DD/YYYY', false) ?>>MM/DD/YYYY</option>
                         <option value="DD/MM/YYYY" <?= selected(get_option('customer_reviews_settings')['date_format'] ?? '', 'DD/MM/YYYY', false) ?>>DD/MM/YYYY</option>
                         <option value="YYYY/MM/DD" <?= selected(get_option('customer_reviews_settings')['date_format'] ?? '', 'YYYY/MM/DD', false) ?>>YYYY/MM/DD</option>
                     </select>
 
-                    <label for="include_time"><input type="checkbox" name="include_time" id="include_time" value="1" 
-                    <?= checked(1, get_option('customer_reviews_settings')['include_time'] ?? 0, false) ?>> 
-                    <?php esc_html_e('Include Time', 'wp_cr'); ?>
-                    <span class="ctrw-tooltip">
-					<span class="dashicons dashicons-editor-help"></span>
-					<span class="tooltiptext tooltip-right-msg">Display a time stamp behind the date on each comment.</span>
-				    </span>
-                    
-                
-                   </label>
-                    <label for="enable_email_notification"><input type="checkbox" name="enable_email_notification" id="enable_email_notification" value="1"
-                    <?= checked(1, get_option('customer_reviews_settings')['enable_email_notification'] ?? 1, false) ?>> 
-                      <?php esc_html_e('Enable Admin Email Notification', 'wp_cr'); ?>
-                    <span class="ctrw-tooltip">
-					<span class="dashicons dashicons-editor-help"></span>
-					<span class="tooltiptext tooltip-right-msg">Email(s) designated under 'Advanced Settings' tab will receive a notification from each review entered in the plugins form.</span>
-				    </span>
+                    <label for="include_time">
+                        <input type="checkbox" name="include_time" id="include_time" value="1" 
+                        <?= checked(1, get_option('customer_reviews_settings')['include_time'] ?? 0, false) ?>> 
+                        <?php esc_html_e('Include Time', 'ctrw-reviews'); ?>
+                        <span class="ctrw-tooltip">
+                            <span class="dashicons dashicons-editor-help"></span>
+                            <span class="tooltiptext tooltip-right-msg"><?php esc_html_e('Display a time stamp behind the date on each comment.', 'ctrw-reviews'); ?></span>
+                        </span>
+                    </label>
+
+                    <label for="enable_email_notification">
+                        <input type="checkbox" name="enable_email_notification" id="enable_email_notification" value="1"
+                        <?= checked(1, get_option('customer_reviews_settings')['enable_email_notification'] ?? 1, false) ?>> 
+                        <?php esc_html_e('Enable Admin Email Notification', 'ctrw-reviews'); ?>
+                        <span class="ctrw-tooltip">
+                            <span class="dashicons dashicons-editor-help"></span>
+                            <span class="tooltiptext tooltip-right-msg"><?php esc_html_e("Email(s) designated under 'Advanced Settings' tab will receive a notification from each review entered in the plugins form.", 'ctrw-reviews'); ?></span>
+                        </span>
                     </label>
                   
-                    <label for="enable_customer_email_notification"><input type="checkbox" name="enable_customer_email_notification" id="enable_customer_email_notification" value="1"
-                    <?= checked(1, get_option('customer_reviews_settings')['enable_customer_email_notification'] ?? 0, false) ?>> 
-                     <?php esc_html_e('Enable Customer Email Receipt', 'wp_cr'); ?>
-                    <span class="ctrw-tooltip">
-					<span class="dashicons dashicons-editor-help"></span>
-					<span class="tooltiptext tooltip-right-msg">Users receive a receipt from their form submission</span>
-				    </span>
-                   </label>
+                    <label for="enable_customer_email_notification">
+                        <input type="checkbox" name="enable_customer_email_notification" id="enable_customer_email_notification" value="1"
+                        <?= checked(1, get_option('customer_reviews_settings')['enable_customer_email_notification'] ?? 0, false) ?>> 
+                        <?php esc_html_e('Enable Customer Email Receipt', 'ctrw-reviews'); ?>
+                        <span class="ctrw-tooltip">
+                            <span class="dashicons dashicons-editor-help"></span>
+                            <span class="tooltiptext tooltip-right-msg"><?php esc_html_e('Users receive a receipt from their form submission', 'ctrw-reviews'); ?></span>
+                        </span>
+                    </label>
+
                     <label for="auto_approve_reviews">
                         <input type="checkbox" name="auto_approve_reviews" id="auto_approve_reviews" value="1"
                         <?= checked(1, get_option('customer_reviews_settings')['auto_approve_reviews'] ?? 0, false) ?>>
-                      <?php esc_html_e('Enable Automatic Review Approval', 'wp_cr'); ?>
+                        <?php esc_html_e('Enable Automatic Review Approval', 'ctrw-reviews'); ?>
                         <span class="ctrw-tooltip">
-					<span class="dashicons dashicons-editor-help"></span>
-					<span class="tooltiptext tooltip-right-msg">New reviews are immediately posted for viewing without admin review.</span>
-				    </span>
-                       
+                            <span class="dashicons dashicons-editor-help"></span>
+                            <span class="tooltiptext tooltip-right-msg"><?php esc_html_e('New reviews are immediately posted for viewing without admin review.', 'ctrw-reviews'); ?></span>
+                        </span>
                     </label>
+
                     <label for="show_city">
                         <input type="checkbox" name="show_city" id="show_city" value="1"
                         <?= checked(1, get_option('customer_reviews_settings')['show_city'] ?? 0, false) ?>>
-                     <?php esc_html_e('Show City in Review List', 'wp_cr'); ?>
+                        <?php esc_html_e('Show City in Review List', 'ctrw-reviews'); ?>
                         <span class="ctrw-tooltip">
-					<span class="dashicons dashicons-editor-help"></span>
-					<span class="tooltiptext tooltip-right-msg">This option allows the city to be displayed with each comment.</span>
-				    </span>
-                    
+                            <span class="dashicons dashicons-editor-help"></span>
+                            <span class="tooltiptext tooltip-right-msg"><?php esc_html_e('This option allows the city to be displayed with each comment.', 'ctrw-reviews'); ?></span>
+                        </span>
                     </label>
+
                     <label for="show_state">
                         <input type="checkbox" name="show_state" id="show_state" value="1"
                         <?= checked(1, get_option('customer_reviews_settings')['show_state'] ?? 0, false) ?>>
-          <?php esc_html_e('Show State in Review List', 'wp_cr'); ?>
+                        <?php esc_html_e('Show State in Review List', 'ctrw-reviews'); ?>
                         <span class="ctrw-tooltip">
-					<span class="dashicons dashicons-editor-help"></span>
-					<span class="tooltiptext tooltip-right-msg">This option allows the state to be displayed with each comment.</span>
-				    </span>
-                      
-                    </label>    <label for="enable_review_title">
-                            <input type="checkbox" name="enable_review_title" id="enable_review_title" value="1"
-                            <?= checked(1, get_option('customer_reviews_settings')['enable_review_title'] ?? 1, false) ?>>
-                               <?php esc_html_e('Enable Review Title', 'wp_cr'); ?>
-                            <span class="ctrw-tooltip">
-					<span class="dashicons dashicons-editor-help"></span>
-					<span class="tooltiptext tooltip-right-msg">This option allows the review title to be displayed with each comment.</span>
-				    </span>
-                         
-                        </label>
+                            <span class="dashicons dashicons-editor-help"></span>
+                            <span class="tooltiptext tooltip-right-msg"><?php esc_html_e('This option allows the state to be displayed with each comment.', 'ctrw-reviews'); ?></span>
+                        </span>
+                    </label>
 
-                    <label for="name_font_weight"><?php esc_html_e('Name Font Weight:', 'wp_cr'); ?></label>
+                    <label for="enable_review_title">
+                        <input type="checkbox" name="enable_review_title" id="enable_review_title" value="1"
+                        <?= checked(1, get_option('customer_reviews_settings')['enable_review_title'] ?? 1, false) ?>>
+                        <?php esc_html_e('Enable Review Title', 'ctrw-reviews'); ?>
+                        <span class="ctrw-tooltip">
+                            <span class="dashicons dashicons-editor-help"></span>
+                            <span class="tooltiptext tooltip-right-msg"><?php esc_html_e('This option allows the review title to be displayed with each comment.', 'ctrw-reviews'); ?></span>
+                        </span>
+                    </label>
+
+                    <label for="name_font_weight"><?php esc_html_e('Name Font Weight:', 'ctrw-reviews'); ?></label>
                     <select name="name_font_weight" id="name_font_weight">
                         <option value="normal" <?= selected(get_option('customer_reviews_settings')['name_font_weight'] ?? '', 'normal', false) ?>>Normal</option>
                         <option value="bold" <?= selected(get_option('customer_reviews_settings')['name_font_weight'] ?? '', 'bold', false) ?>>Bold</option>
                     </select>
-                    
-                
                 </div>
+
                 <div style="flex: 1 1 0; min-width: 260px;">
-                    
-
-                   
-
-                    <label for="comment_font_size"><?php esc_html_e('Comment Font Size In Pixels:', 'wp_cr'); ?></label>
+                    <label for="comment_font_size"><?php esc_html_e('Comment Font Size In Pixels:', 'ctrw-reviews'); ?></label>
                     <input type="number" name="comment_font_size" id="comment_font_size" 
                         value="<?= esc_attr(get_option('customer_reviews_settings')['comment_font_size'] ?? 14) ?>" min="1">
                     
-                    
-                    <label for="comment_line_height"><?php esc_html_e('Comment Line Height In Pixels:', 'wp_cr'); ?></label>
+                    <label for="comment_line_height"><?php esc_html_e('Comment Line Height In Pixels:', 'ctrw-reviews'); ?></label>
                     <input type="number" step="0.1" min="1" name="comment_line_height" id="comment_line_height"
                         value="<?= esc_attr(get_option('customer_reviews_settings')['comment_line_height'] ?? 23) ?>">
 
-        <label for="comment_font_style"><?php esc_html_e('Comment Font Style:', 'wp_cr'); ?></label>
+                    <label for="comment_font_style"><?php esc_html_e('Comment Font Style:', 'ctrw-reviews'); ?></label>
                     <select name="comment_font_style" id="comment_font_style">
                         <option value="normal" <?= selected(get_option('customer_reviews_settings')['comment_font_style'] ?? '', 'normal', false) ?>>Normal</option>
                         <option value="italic" <?= selected(get_option('customer_reviews_settings')['comment_font_style'] ?? '', 'italic', false) ?>>Italic</option>
                     </select>
 
-                    <label for="comment_box_fill_color"><?php esc_html_e('Comment Box Fill Color:', 'wp_cr'); ?></label>
+                    <label for="comment_box_fill_color"><?php esc_html_e('Comment Box Fill Color:', 'ctrw-reviews'); ?></label>
                     <?php
                     // Enqueue WordPress color picker scripts/styles
                     if (function_exists('wp_enqueue_style')) {
@@ -149,7 +155,7 @@
                     <input type="text" name="comment_box_fill_color" id="comment_box_fill_color"
                         value="<?= esc_attr($comment_box_fill_color) ?>" class="wp-color-picker-field" data-default-color="#f5f5f5">
 
-                    <label for="star_color"><?php esc_html_e('Star Color:', 'wp_cr'); ?></label>
+                    <label for="star_color"><?php esc_html_e('Star Color:', 'ctrw-reviews'); ?></label>
                     <?php
                     $star_color = get_option('customer_reviews_settings')['star_color'] ?? '#fbbc04';
                     ?>
@@ -161,16 +167,12 @@
                         $('#comment_box_fill_color').wpColorPicker();
                     });
                     </script>
-
-
-
                 </div>
             </div>
         </div>
 
-       <!-- Review Form Settings -->
-        <div class="tab-section" id="tab-review_form" style="display:none">
-            <h3><?php esc_html_e('Review Form Fields Settings', 'wp_cr'); ?></h3>
+       <div class="tab-section" id="tab-review_form" style="display:none">
+            <h3><?php esc_html_e('Review Form Fields Settings', 'ctrw-reviews'); ?></h3>
             
             <div class="ctrw-settings-fields-grid" style="display: flex; gap: 32px;">
                 <?php 
@@ -194,14 +196,14 @@
                                         name="fields[<?= esc_attr($field) ?>][require]" 
                                         value="1"
                                         <?= checked(1, $settings['require'] ?? 0, false) ?>>
-                                    <span>Required</span>
+                                    <span><?php esc_html_e('Required', 'ctrw-reviews'); ?></span>
                                 </label>
                                 <label class="ctrw-settings-option">
                                     <input type="checkbox" 
                                         name="fields[<?= esc_attr($field) ?>][show]" 
                                         value="1"
                                         <?= checked(1, $settings['show'] ?? 0, false) ?>>
-                                    <span>Show</span>
+                                    <span><?php esc_html_e('Show', 'ctrw-reviews'); ?></span>
                                 </label>
                             </div>
                         </div>
@@ -223,14 +225,14 @@
                                         name="fields[<?= esc_attr($field) ?>][require]" 
                                         value="1"
                                         <?= checked(1, $settings['require'] ?? 0, false) ?>>
-                                    <span>Required</span>
+                                    <span><?php esc_html_e('Required', 'ctrw-reviews'); ?></span>
                                 </label>
                                 <label class="ctrw-settings-option">
                                     <input type="checkbox" 
                                         name="fields[<?= esc_attr($field) ?>][show]" 
                                         value="1"
                                         <?= checked(1, $settings['show'] ?? 0, false) ?>>
-                                    <span>Show</span>
+                                    <span><?php esc_html_e('Show', 'ctrw-reviews'); ?></span>
                                 </label>
                             </div>
                         </div>
@@ -239,73 +241,71 @@
             </div>
         </div>
 
-        <!-- Shortcodes -->
         <div class="form-group tab-section" id="tab-display" style="display:none">
-            <h3><?php esc_html_e('Shortcodes', 'wp_cr'); ?></h3>
+            <h3><?php esc_html_e('Shortcodes', 'ctrw-reviews'); ?></h3>
             <div class="shortcode-section">
-                <label for="shortcode">Reviews Form:</label>
+                <label for="shortcode"><?php esc_html_e('Reviews Form:', 'ctrw-reviews'); ?></label>
                 <input type="text" id="shortcode" value="[wp_ctrw_form]" readonly>
-                <button type="button" class="copy-button" onclick="navigator.clipboard.writeText('[wp_ctrw_form]')">Copy</button>
+                <button type="button" class="copy-button" onclick="navigator.clipboard.writeText('[wp_ctrw_form]')"><?php esc_html_e('Copy', 'ctrw-reviews'); ?></button>
             </div>
             <div class="shortcode-section">
-                <label for="shortcode">Reviews Summary:</label>
+                <label for="shortcode"><?php esc_html_e('Reviews Summary:', 'ctrw-reviews'); ?></label>
                 <input type="text" id="shortcode" value="[wp_ctrw_summary]" readonly>
-                <button type="button" class="copy-button" onclick="navigator.clipboard.writeText('[wp_ctrw_summary]')">Copy</button>
+                <button type="button" class="copy-button" onclick="navigator.clipboard.writeText('[wp_ctrw_summary]')"><?php esc_html_e('Copy', 'ctrw-reviews'); ?></button>
             </div>
             <div class="shortcode-section">
-                <label for="shortcode">Reviews List Widget:</label>
+                <label for="shortcode"><?php esc_html_e('Reviews List Widget:', 'ctrw-reviews'); ?></label>
                 <input type="text" id="shortcode" value="[wp_ctrw_lists]" readonly>
-                <button type="button" class="copy-button" onclick="navigator.clipboard.writeText('[wp_ctrw_lists]')">Copy</button>
+                <button type="button" class="copy-button" onclick="navigator.clipboard.writeText('[wp_ctrw_lists]')"><?php esc_html_e('Copy', 'ctrw-reviews'); ?></button>
             </div>
             <div class="shortcode-section">
-                <label for="shortcode">Reviews Slider Widget:</label>
+                <label for="shortcode"><?php esc_html_e('Reviews Slider Widget:', 'ctrw-reviews'); ?></label>
                 <input type="text" id="shortcode" value="[wp_ctrw_slider]" readonly>
-                <button type="button" class="copy-button" onclick="navigator.clipboard.writeText('[wp_ctrw_slider]')">Copy</button>
+                <button type="button" class="copy-button" onclick="navigator.clipboard.writeText('[wp_ctrw_slider]')"><?php esc_html_e('Copy', 'ctrw-reviews'); ?></button>
             </div>
-                        <div class="shortcode-section">
-                <label for="shortcode">Reviews Floating Widget:</label>
+            <div class="shortcode-section">
+                <label for="shortcode"><?php esc_html_e('Reviews Floating Widget:', 'ctrw-reviews'); ?></label>
                 <input type="text" id="shortcode" value="[wp_ctrw_widget]" readonly>
-                <button type="button" class="copy-button" onclick="navigator.clipboard.writeText('[wp_ctrw_widget]')">Copy</button>
+                <button type="button" class="copy-button" onclick="navigator.clipboard.writeText('[wp_ctrw_widget]')"><?php esc_html_e('Copy', 'ctrw-reviews'); ?></button>
             </div>
         </div>
 
-
         <div class="form-group tab-section" id="tab-schema" style="display:none">
-            <h3><?php esc_html_e('Schema Settings', 'wp_cr'); ?></h3>
+            <h3><?php esc_html_e('Schema Settings', 'ctrw-reviews'); ?></h3>
             <?php
             $schemaSettings = get_option('customer_reviews_settings');
             ?>
             <table class="form-table">
             <tbody>
                 <tr>
-                    <th scope="row"><label for="business_name">Enabled Schema markup</label></th>
+                    <th scope="row"><label for="enabled_schema"><?php esc_html_e('Enabled Schema markup', 'ctrw-reviews'); ?></label></th>
                     <td>
-                        <input type="checkbox" name="enabled_schema" <?php checked(isset($schemaSettings['enabled_schema']) ? $schemaSettings['enabled_schema'] : '', '1'); ?>>
+                        <input type="checkbox" name="enabled_schema" id="enabled_schema" <?php checked(isset($schemaSettings['enabled_schema']) ? $schemaSettings['enabled_schema'] : '', '1'); ?>>
                     </td>
                 </tr>
                 <tr>
-                    <th scope="row"><label for="business_name">Local Business Name</label></th>
+                    <th scope="row"><label for="business_name"><?php esc_html_e('Local Business Name', 'ctrw-reviews'); ?></label></th>
                     <td>
                         <input type="text" id="business_name" name="business_name" class="regular-text" placeholder="Your Business Name" value="<?php echo isset($schemaSettings['business_name']) ? esc_attr($schemaSettings['business_name']) : esc_attr(get_bloginfo('name')); ?>">
                     </td>
                 </tr>
                 
                 <tr>
-                    <th scope="row"><label for="default_description">Default Description</label></th>
+                    <th scope="row"><label for="default_description"><?php esc_html_e('Default Description', 'ctrw-reviews'); ?></label></th>
                     <td>
                         <input type="text" id="default_description" name="default_description" class="regular-text" placeholder="Enter default description" value="<?php echo isset($schemaSettings['default_description']) ? esc_attr($schemaSettings['default_description']) : esc_attr(get_bloginfo('description')); ?>">
                     </td>
                 </tr>
                 
                 <tr>
-                    <th scope="row"><label for="default_url">Default URL</label></th>
+                    <th scope="row"><label for="default_url"><?php esc_html_e('Default URL', 'ctrw-reviews'); ?></label></th>
                     <td>
                         <input type="text" id="default_url" name="default_url" class="regular-text" placeholder="Enter default URL" value="<?php echo isset($schemaSettings['default_url']) ? esc_attr($schemaSettings['default_url']) : esc_url(home_url('/')); ?>">
                     </td>
                 </tr>
                 
                 <tr>
-                    <th scope="row"><label for="default_image">Default Image</label></th>
+                    <th scope="row"><label for="default_image"><?php esc_html_e('Default Image', 'ctrw-reviews'); ?></label></th>
                     <td>
                             <div class="image-upload-wrapper">
                                 <div class="image-preview-wrapper">
@@ -325,29 +325,29 @@
                                     ?>
                                     <img id="image-preview" src="<?php echo $image_url; ?>" height="100" <?php echo empty($image_url) ? 'style="display: none;"' : ''; ?>>
                                 </div>
-                                <input id="upload_image_button" type="button" class="button" value="Upload Image" />
+                                <input id="upload_image_button" type="button" class="button" value="<?php esc_attr_e('Upload Image', 'ctrw-reviews'); ?>" />
                                 <input type="hidden" name="custom_image_url" id="custom_image_url" value="<?php echo isset($schemaSettings['custom_image_url']) ? esc_attr($schemaSettings['custom_image_url']) : esc_attr($fallback_image); ?>">
-                                <p class="description">Upload an image or it will use the site icon by default</p>
+                                <p class="description"><?php esc_html_e('Upload an image or it will use the site icon by default', 'ctrw-reviews'); ?></p>
                             </div>
                     </td>
                 </tr>
                 
                 <tr>
-                    <th scope="row"><label for="business_address">Address</label></th>
+                    <th scope="row"><label for="business_address"><?php esc_html_e('Address', 'ctrw-reviews'); ?></label></th>
                     <td>
                         <textarea id="business_address" name="business_address" class="regular-text" style="height: 80px;"><?php echo isset($schemaSettings['business_address']) ? esc_textarea($schemaSettings['business_address']) : ''; ?></textarea>
                     </td>
                 </tr>
                 
                 <tr>
-                    <th scope="row"><label for="business_phone">Telephone Number</label></th>
+                    <th scope="row"><label for="business_phone"><?php esc_html_e('Telephone Number', 'ctrw-reviews'); ?></label></th>
                     <td>
                         <input type="text" id="business_phone" name="business_phone" class="regular-text" value="<?php echo isset($schemaSettings['business_phone']) ? esc_attr($schemaSettings['business_phone']) : ''; ?>">
                     </td>
                 </tr>
                 
                 <tr>
-                    <th scope="row"><label for="price_range">Price Range</label></th>
+                    <th scope="row"><label for="price_range"><?php esc_html_e('Price Range', 'ctrw-reviews'); ?></label></th>
                     <td>
                         <select id="price_range" name="price_range" class="regular-text">
                             <option value="$" <?php selected(isset($schemaSettings['price_range']) ? $schemaSettings['price_range'] : '', '$'); ?>>$</option>
@@ -363,28 +363,26 @@
         </div>
 
         <div class="form-group tab-section" id="tab-advanced" style="display:none">
-            <h3><?php esc_html_e('Advanced Settings', 'wp_cr'); ?></h3>
+            <h3><?php esc_html_e('Advanced Settings', 'ctrw-reviews'); ?></h3>
             <label for="replace_woocommerce_reviews">
-                            <input type="checkbox" name="replace_woocommerce_reviews" id="replace_woocommerce_reviews" value="1"
-                            <?= checked(1, get_option('customer_reviews_settings')['replace_woocommerce_reviews'] ?? 0, false) ?>>
-                            <?php esc_html_e('Replace WooCommerce Default Review System', 'wp_cr'); ?>
-                        </label>
+                <input type="checkbox" name="replace_woocommerce_reviews" id="replace_woocommerce_reviews" value="1"
+                <?= checked(1, get_option('customer_reviews_settings')['replace_woocommerce_reviews'] ?? 0, false) ?>>
+                <?php esc_html_e('Replace WooCommerce Default Review System', 'ctrw-reviews'); ?>
+            </label>
 
-
-            <label for="review_display_type"><?php esc_html_e('WooCommerce Reviews Display Style:', 'wp_cr'); ?></label>
-                        <select name="review_display_type" id="review_display_type">
-                            <option value="list" <?= selected(get_option('customer_reviews_settings')['review_display_type'] ?? 'list', 'list', false) ?>><?php esc_html_e('List', 'wp_cr'); ?></option>
-                            <option value="slider" <?= selected(get_option('customer_reviews_settings')['review_display_type'] ?? '', 'slider', false) ?>><?php esc_html_e('Slider', 'wp_cr'); ?></option>
-                            <option value="floating" <?= selected(get_option('customer_reviews_settings')['review_display_type'] ?? '', 'floating', false) ?>><?php esc_html_e('Floating Widget', 'wp_cr'); ?></option>
-
-                        </select><br> <p id="review_display_info"></p>
+            <label for="review_display_type"><?php esc_html_e('WooCommerce Reviews Display Style:', 'ctrw-reviews'); ?></label>
+            <select name="review_display_type" id="review_display_type">
+                <option value="list" <?= selected(get_option('customer_reviews_settings')['review_display_type'] ?? 'list', 'list', false) ?>><?php esc_html_e('List', 'ctrw-reviews'); ?></option>
+                <option value="slider" <?= selected(get_option('customer_reviews_settings')['review_display_type'] ?? '', 'slider', false) ?>><?php esc_html_e('Slider', 'ctrw-reviews'); ?></option>
+                <option value="floating" <?= selected(get_option('customer_reviews_settings')['review_display_type'] ?? '', 'floating', false) ?>><?php esc_html_e('Floating Widget', 'ctrw-reviews'); ?></option>
+            </select><br> <p id="review_display_info"></p>
 
             <div style="margin-top: 18px;">
                 <label for="notification_admin_emails">
-                    <?php esc_html_e('Notification Admin Emails', 'wp_cr'); ?>
+                    <?php esc_html_e('Notification Admin Emails', 'ctrw-reviews'); ?>
                     <span class="ctrw-tooltip">
                         <span class="dashicons dashicons-editor-help"></span>
-                        <span class="tooltiptext tooltip-right-msg">If more than one email, separate with a comma</span>
+                        <span class="tooltiptext tooltip-right-msg"><?php esc_html_e('If more than one email, separate with a comma', 'ctrw-reviews'); ?></span>
                     </span>
                 </label>
                 <?php
@@ -399,15 +397,10 @@
                     placeholder="<?= esc_attr($admin_email); ?>"
                     style="width: 100%;">
             </div>
-
         </div>
 
-
-
-        
-        
         <p class="submit">
-            <button type="submit" class="button-primary">Save Settings</button>
+            <button type="submit" class="button-primary"><?php esc_html_e('Save Settings', 'ctrw-reviews'); ?></button>
         </p>    
     </form>
 </div>
@@ -420,5 +413,4 @@ function showTab(e, tabId) {
     document.getElementById('tab-' + tabId).style.display = 'block';
     e.currentTarget.classList.add('nav-tab-active');
 }
-
 </script>

@@ -8,7 +8,7 @@ $settings = get_option('customer_reviews_settings');
 
 <div class="ctrw-summary-container">
     <div class="ctrw-summary-header">
-        <h3 class="ctrw-summary-title">Customer Reviews Summary</h3>
+        <h3 class="ctrw-summary-title"><?php esc_html_e('Customer Reviews Summary', 'ctrw-reviews'); ?></h3>
 
           <?php
             $average_rating = 0;
@@ -46,7 +46,7 @@ $settings = get_option('customer_reviews_settings');
             </div>
             
             <div class="ctrw-total-reviews">
-                Based on <?= $total_reviews ?> <?= ($total_reviews === 1) ? 'review' : 'reviews' ?>
+                <?php printf(esc_html__('Based on %d %s', 'ctrw-reviews'), $total_reviews, ($total_reviews === 1) ? __('review', 'ctrw-reviews') : __('reviews', 'ctrw-reviews')); ?>
             </div>
         </div>
     </div>
@@ -72,11 +72,11 @@ $settings = get_option('customer_reviews_settings');
                 </div>
                 
                 <div class="ctrw-rating-bar-container">
-                    <div class="ctrw-rating-bar" style="width: <?= $percentage ?>%"></div>
+                    <div class="ctrw-rating-bar" style="width: <?= esc_attr($percentage) ?>%"></div>
                 </div>
                 
                 <div class="ctrw-rating-count">
-                    <?= $count ?>
+                    <?= intval($count) ?>
                 </div>
             </div>
         <?php endfor; ?>

@@ -1,21 +1,24 @@
 === Customer Reviews ===
 
 Contributors: Artiosmedia, steveneray, arafatrahmanbd
-Donate link: [https://www.zeffy.com/en-US/donation-form/your-donation-makes-a-difference-6](https://www.zeffy.com/en-US/donation-form/your-donation-makes-a-difference-6)
+Donate link: https://www.zeffy.com/en-US/donation-form/your-donation-makes-a-difference-6
 Tags: customer reviews, WordPress reviews, customer review plugin, product reviews, service reviews, review management, review form, review list, WooCommerce reviews
 Requires at least: 4.6
 Tested up to: 6.8.1
-Version: 1.0.0
-Stable tag: 1.0.0
+Version: 1.1.0
+Stable tag: 1.1.0
 Requires PHP: 7.4.33
 License: GPLv3 or later
-License URI: [http://www.gnu.org/licenses/gpl-3.0.html](http://www.gnu.org/licenses/gpl-3.0.html)
+License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
-Manage and display customer-submitted reviews for products and services. A short code can be added to any page, post, or custom post type.
+Manage and display customer-submitted reviews for products and services.
 
 == Description ==
 
-The Customer Reviews plugin is a robust and user-friendly tool designed to collect, manage, and showcase customer feedback on your WordPress site. It provides a comprehensive system for handling reviews from submission to display, enhancing trust and credibility for your products or services. It allows you to manage and display your customers' reviews for products, services, or any other type of content. It can be activated for any WordPress page, post, or custom post type.
+The Customer Reviews plugin is a robust and user-friendly tool designed to collect, manage, and showcase customer feedback on your WordPress site.
+It provides a comprehensive system for handling reviews from submission to display, enhancing trust and credibility for your products or services.
+It allows you to manage and display your customers' reviews for products, services, or any other type of content.
+It can be activated for any WordPress page, post, or custom post type.
 
 == Key Features ==
 
@@ -58,14 +61,16 @@ The plugin supports languages including English, Spanish, and French.
 3.  Configure: Navigate to 'Reviews' -> 'Review Settings' in your WordPress admin menu to configure plugin options, including form fields, display settings, and email notifications.
 4.  Shortcodes: Use the shortcodes `[wp_ctrw_form]` to display the review submission form and `[wp_ctrw_lists]` to display the list of approved reviews on any page, post, or custom post type.
 
-== Technical Details for Release 1.0.0 ==
+== Technical Details ==
 
-Load time: 0.343 s; Memory usage: 3.54 MiB
+Load time: 0.343 s;
+Memory usage: 3.54 MiB
 PHP up to tested version: 8.3.20
 MySQL up to tested version: 8.4.5
 MariaDB up to tested version: 12.0
 cURL up to tested version: 8.14.0, OpenSSL/3.5.0
-PHP 7.4, 8.0, 8.1, 8.2, and 8.3 compliant. Not tested on 8.4 yet.
+PHP 7.4, 8.0, 8.1, 8.2, and 8.3 compliant.
+Not tested on 8.4 yet.
 
 == Frequently Asked Questions ==
 
@@ -84,15 +89,21 @@ A: Yes, from the 'Reviews' -> 'Reviews' page in the admin area, you can click th
 Q: Does this plugin integrate with WooCommerce?
 A: Yes, the plugin includes an option to replace the default WooCommerce review system with its own. This setting can be found under "Advanced Settings" in the Review Settings page.
 
-== Screenshots ==
-
-(No screenshots available at this time.)
-
 == Upgrade Notice ==
 
-There is none to report as of the release version.
+1.1.0: Security update resolving authentication and sanitization issues.
 
 == Changelog ==
+
+1.1.0 12/13/25
+- Security Fix: Added nonce verification to all AJAX actions.
+- Security Fix: Added capability checks to admin functions.
+- Security Fix: Patched SQL injection vulnerabilities in model queries.
+- Fix: Resolved mismatch in review form fields (Title vs Review Title).
+- Fix: Fixed pagination and filtering issues in review list.
+- Fix: Corrected bulk actions to support "Pending" status.
+- Improvement: Updated deprecated jQuery methods.
+- Improvement: Standardized text domains for translation.
 
 1.0.0 06/30/25
 - Initial Release.

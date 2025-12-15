@@ -1,10 +1,6 @@
 <?php
 /**
 * Customer Reviews Slider Template
-*
-* This template displays customer reviews in a responsive, stylish slider.
-*
-* @package ctrw
 */
 
 if (!defined('ABSPATH')) {
@@ -18,24 +14,23 @@ $reviews = $reviews_model->get_reviews('approved');
 // Get plugin settings to determine how many reviews to show.
 $settings = get_option('customer_reviews_settings', []);
 $reviews_per_page = $settings['reviews_per_page'] ?? 10;
+// Fix for Issue #34: Using the key with typo as it is saved in settings, defaulting to 3
+$reviews_per_row = isset($settings['reviews_per_row_slder']) ? intval($settings['reviews_per_row_slder']) : 3;
 $reviews = array_slice($reviews, 0, $reviews_per_page);
 $review_count = count($reviews);
 ?>
 
 <style>
- 
-
    /* ========== Main Slider Container ========== */
    .ctrw-slider-container {
        max-width: 1200px;
        margin: 40px auto;
-       padding: 0 40px; /* Increased padding to make space for external arrows */
+       padding: 0 40px;
        position: relative;
        font-family: 'Inter', sans-serif;
        color: #333;
    }
 
-   /* ========== Slider Header ========== */
    .ctrw-slider-header {
        text-align: center;
        margin-bottom: 30px;
@@ -60,44 +55,32 @@ $review_count = count($reviews);
        margin: 0;
    }
 
-   .ctrw-slider-header .google-logo {
-       height: 24px;
-       margin-top: 15px;
-       opacity: 0.8;
-   }
-
-   /* ========== New Navigation Wrapper ========== */
    .ctrw-slider-navigation-wrapper {
        position: relative;
    }
 
-   /* ========== Slider Wrapper ========== */
    .ctrw-slider-wrapper {
        overflow: hidden;
    }
 
-   /* ========== Slides Track ========== */
    .ctrw-slider-slides {
        display: flex;
        transition: transform 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
        gap: 20px;
    }
   
-   /* Centering logic for fewer reviews than the viewport can show */
    .ctrw-slider-slides.center-items {
        justify-content: center;
    }
 
-   /* When centered, prevent individual slides from growing and set a max-width for consistency */
    .ctrw-slider-slides.center-items .ctrw-slider-slide {
        flex-grow: 0;
-       max-width: 380px; /* Ensures consistent and pleasant card width */
+       max-width: 380px; 
    }
 
-
-   /* ========== Individual Slide/Card ========== */
    .ctrw-slider-slide {
-       min-width: calc((100% - 40px) / 3); /* (100% - total_gap) / num_slides */
+       /* Dynamic calculation based on settings */
+       min-width: calc((100% - 20px * (<?php echo intval($reviews_per_row); ?> - 1)) / <?php echo intval($reviews_per_row); ?>);
        background: #fff;
        border-radius: 12px;
        border: 1px solid #e5e7eb;
@@ -108,7 +91,6 @@ $review_count = count($reviews);
        flex-direction: column;
    }
 
-   /* ========== Card Content ========== */
    .ctrw-slider-meta {
        display: flex;
        align-items: center;
@@ -169,7 +151,7 @@ $review_count = count($reviews);
        color: #444;
        flex-grow: 1;
        overflow: hidden;
-       max-height: 120px; /* Approx 5 lines */
+       max-height: 120px; 
        position: relative;
    }
   
@@ -188,7 +170,6 @@ $review_count = count($reviews);
        margin-top: 10px;
    }
 
-   /* ========== Slider Controls ========== */
    .ctrw-slider-controls {
        display: flex;
        justify-content: center;
@@ -244,7 +225,7 @@ $review_count = count($reviews);
        background: #0073aa;
    }
 
-   /* ========== Responsive Adjustments ========== */
+   /* Responsive Adjustments */
    @media (max-width: 992px) {
        .ctrw-slider-slide {
            min-width: calc((100% - 20px) / 2); /* 2 slides */
@@ -262,11 +243,9 @@ $review_count = count($reviews);
 </style>
 
 <div class="ctrw-slider-container">
-
-
    <div class="ctrw-slider-navigation-wrapper">
        <div class="ctrw-slider-wrapper">
-           <div class="ctrw-slider-slides <?php if ($review_count < 3) echo 'center-items'; ?>">
+           <div class="ctrw-slider-slides <?php if ($review_count < $reviews_per_row) echo 'center-items'; ?>">
                <?php
                foreach ($reviews as $review) {
                    // Settings for each review
@@ -281,17 +260,14 @@ $review_count = count($reviews);
                ?>
                <div class="ctrw-slider-slide">
                    <div class="ctrw-slider-meta">
-                  
                        <div class="ctrw-slider-author-info">
                            <div class="ctrw-slider-author-name"><?= esc_html($review->name); ?></div>
                            <div class="ctrw-slider-date"><?= esc_html($formatted_date); ?></div>
-                          
-
                        </div>
                    </div>
                   
                    <div class="ctrw-slider-rating-wrapper">
-                       <div class="ctrw-slider-rating" aria-label="Rating: <?php echo (int) $review->rating; ?> out of 5 stars">
+                       <div class="ctrw-slider-rating" aria-label="<?php echo esc_attr(sprintf(__('Rating: %d out of 5 stars', 'ctrw-reviews'), (int) $review->rating)); ?>">
                            <?php for ($i = 0; $i < 5; $i++) : ?>
                                <span class="<?php echo $i < $review->rating ? 'filled' : 'empty'; ?>">&#9733;</span>
                            <?php endfor; ?>
@@ -310,11 +286,10 @@ $review_count = count($reviews);
 
    <?php if ($review_count > 1): ?>
    <div class="ctrw-slider-controls">
-       <button class="ctrw-slider-prev" aria-label="Previous review">&#10094;</button>
+       <button class="ctrw-slider-prev" aria-label="<?php esc_attr_e('Previous review', 'ctrw-reviews'); ?>">&#10094;</button>
        <div class="ctrw-slider-controls-dots">
-           <!-- Dots are dynamically generated by JavaScript -->
-       </div>
-       <button class="ctrw-slider-next" aria-label="Next review">&#10095;</button>
+           </div>
+       <button class="ctrw-slider-next" aria-label="<?php esc_attr_e('Next review', 'ctrw-reviews'); ?>">&#10095;</button>
    </div>
    <?php endif; ?>
 </div>
@@ -331,15 +306,18 @@ document.addEventListener('DOMContentLoaded', function () {
    const dotsContainer = container.querySelector('.ctrw-slider-controls-dots');
    const controlsContainer = container.querySelector('.ctrw-slider-controls');
   
-   if (slides.length === 0) return; // Exit if no reviews
+   if (slides.length === 0) return; 
 
    let currentIndex = 0;
    const slideCount = slides.length;
+   
+   // Use PHP value for desktop columns
+   const desktopColumns = <?php echo intval($reviews_per_row); ?>;
 
    const getVisibleSlides = () => {
        if (window.innerWidth <= 768) return 1;
        if (window.innerWidth <= 992) return 2;
-       return 3;
+       return desktopColumns;
    };
 
    function updateSlider() {
@@ -347,7 +325,6 @@ document.addEventListener('DOMContentLoaded', function () {
        const maxIndex = Math.max(0, slideCount - visibleSlides);
        const pages = maxIndex + 1;
 
-       // Clamp currentIndex to be within valid bounds
        currentIndex = Math.max(0, Math.min(currentIndex, maxIndex));
 
        const slideWidth = slides.length > 0 ? slides[0].offsetWidth : 0;
@@ -355,10 +332,9 @@ document.addEventListener('DOMContentLoaded', function () {
        const offset = currentIndex * (slideWidth + gap);
        slidesContainer.style.transform = `translateX(-${offset}px)`;
 
-       // Dynamically create and update dots
        if (dotsContainer) {
-           dotsContainer.innerHTML = ''; // Clear existing dots
-           if (pages > 1) { // Only show dots if there's more than one page
+           dotsContainer.innerHTML = '';
+           if (pages > 1) { 
                for (let i = 0; i < pages; i++) {
                    const dot = document.createElement('button');
                    dot.classList.add('ctrw-slider-dot');
@@ -376,11 +352,9 @@ document.addEventListener('DOMContentLoaded', function () {
            }
        }
 
-       // Update button states
        if (prevButton) prevButton.disabled = currentIndex === 0;
        if (nextButton) nextButton.disabled = currentIndex === maxIndex;
 
-       // Hide controls if all slides are visible
        const controlsVisible = slideCount > visibleSlides;
        if (controlsContainer) {
            controlsContainer.style.display = controlsVisible ? 'flex' : 'none';
@@ -388,23 +362,21 @@ document.addEventListener('DOMContentLoaded', function () {
        slidesContainer.classList.toggle('center-items', !controlsVisible);
    }
   
-   // "Read More" functionality
    slides.forEach(slide => {
        const content = slide.querySelector('.ctrw-slider-content');
        if (content.scrollHeight > content.clientHeight) {
            const readMoreBtn = document.createElement('button');
-           readMoreBtn.textContent = 'Read more';
+           readMoreBtn.textContent = '<?php esc_html_e('Read more', 'ctrw-reviews'); ?>';
            readMoreBtn.className = 'ctrw-read-more';
            slide.appendChild(readMoreBtn);
 
            readMoreBtn.addEventListener('click', () => {
                content.classList.toggle('expanded');
-               readMoreBtn.textContent = content.classList.contains('expanded') ? 'Read less' : 'Read more';
+               readMoreBtn.textContent = content.classList.contains('expanded') ? '<?php esc_html_e('Read less', 'ctrw-reviews'); ?>' : '<?php esc_html_e('Read more', 'ctrw-reviews'); ?>';
            });
        }
    });
 
-   // Event Listeners
    if (nextButton) {
        nextButton.addEventListener('click', () => {
            currentIndex++;
@@ -421,9 +393,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
    window.addEventListener('resize', updateSlider);
 
-   // Initial setup
    updateSlider();
 });
 </script>
-
-

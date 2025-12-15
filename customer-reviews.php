@@ -3,7 +3,7 @@
  * Plugin Name:          Customer Reviews
  * Plugin URI:           http://wordpress.org/plugins/customer-reviews/
  * Description:          The Customer Review plugin allows you to manage and display customer-submitted reviews for products and services. A short code can be added to any page, post, or custom post type.
- * Version:              1.0.0
+ * Version:              1.1.0
  * Author:               Artios Media
  * Author URI:           http://www.artiosmedia.com
  * Developer:            Arafat Rahman
@@ -19,17 +19,16 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-
 // Create the reviews table on plugin activation
 function wp_customer_reviews_table_create() {
-      global $wpdb;
+    global $wpdb;
 
     $table_name = $wpdb->prefix . 'customer_reviews';
-    // Check if the table already exists
-    if ($wpdb->get_var("SHOW TABLES LIKE '$table_name'") === $table_name) {
-        return; // Table already exists, no need to create it
+    
+    // Fix for Issue #32: Use prepare for table check
+    if ($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table_name)) === $table_name) {
+        return; // Table already exists
     }
-
 
     $charset_collate = $wpdb->get_charset_collate();
 
@@ -55,14 +54,15 @@ function wp_customer_reviews_table_create() {
     ) $charset_collate;";
 
     dbDelta($sql);
-  }
-  register_activation_hook(__FILE__, 'wp_customer_reviews_table_create');
-  
+}
+register_activation_hook(__FILE__, 'wp_customer_reviews_table_create');
 
 // Define plugin path
 define('CTRW_PLUGIN_PATH', plugin_dir_path(__FILE__));
 define('CTRW_PLUGIN_ASSETS', plugin_dir_url(__FILE__) . 'assets/');
 define('CTRW_BASE_NAME', plugin_basename(__FILE__));
+// Fix: Added version constant for cleaner script enqueuing
+define('CTRW_PLUGIN_VERSION', '1.1.0');
 
 // Include MVC structure
 include_once CTRW_PLUGIN_PATH . 'includes/ctrw-view.php';
@@ -75,7 +75,7 @@ function ctrw_add_screen_options() {
     // Add per-page setting
     $option = 'per_page';
     $args = [
-        'label'   => 'Reviews per page',
+        'label'   => __('Reviews per page', 'ctrw-reviews'),
         'default' => 10,
         'option'  => 'ctrw_reviews_per_page'
     ];
@@ -106,19 +106,19 @@ function ctrw_screen_settings_html($settings, $screen) {
     ob_start();
     ?>
     <fieldset class="options-group">
-        <legend><?php esc_html_e('Show/Hide Columns', 'wp_cr'); ?></legend>
+        <legend><?php esc_html_e('Show/Hide Columns', 'ctrw-reviews'); ?></legend>
         <?php foreach ($defaults as $col => $def): ?>
             <label style="margin-right:10px;">
                 <input type="checkbox" class="ctrw-toggle-col" data-col="<?php echo esc_attr($col); ?>" <?php checked($columns[$col]); ?>>
                 <?php
                 $labels = [
-                    'review-title' => 'Review Title',
-                    'author' => 'Author',
-                    'rating' => 'Rating',
-                    'review' => 'Review',
-                    'admin-reply' => 'Admin Reply',
-                    'status' => 'Status',
-                    'action' => 'Action'
+                    'review-title' => __('Review Title', 'ctrw-reviews'),
+                    'author' => __('Author', 'ctrw-reviews'),
+                    'rating' => __('Rating', 'ctrw-reviews'),
+                    'review' => __('Review', 'ctrw-reviews'),
+                    'admin-reply' => __('Admin Reply', 'ctrw-reviews'),
+                    'status' => __('Status', 'ctrw-reviews'),
+                    'action' => __('Action', 'ctrw-reviews')
                 ];
                 echo esc_html($labels[$col]);
                 ?>
@@ -190,13 +190,13 @@ function ctrw_save_column_visibility() {
     wp_send_json_success();
 }
 
-
-
-
-
-
 add_filter('woocommerce_product_tabs', 'replace_reviews_tab_with_custom_plugin');
 function replace_reviews_tab_with_custom_plugin($tabs) {
+    // Fix: Check if WooCommerce is active
+    if (!class_exists('WooCommerce')) {
+        return $tabs;
+    }
+
     $setting = get_option('customer_reviews_settings');
     if(empty($setting['replace_woocommerce_reviews'])) {
         return $tabs; // Return early if the setting is not enabled
@@ -206,7 +206,7 @@ function replace_reviews_tab_with_custom_plugin($tabs) {
 
     // Add your custom reviews tab
     $tabs['custom_reviews'] = array(
-        'title'    => __('Customer Reviews', 'your-plugin-textdomain'),
+        'title'    => __('Customer Reviews', 'ctrw-reviews'),
         'priority' => 30,
         'callback' => 'render_custom_reviews_tab_content'
     );
@@ -215,9 +215,6 @@ function replace_reviews_tab_with_custom_plugin($tabs) {
 }
 
 function render_custom_reviews_tab_content() {
-
-
-    
     echo '<div class="reviews_tab active" id="tab-title-reviews>';
     // Render your plugin's form and list via shortcode
     echo do_shortcode('[wp_ctrw_lists]');
@@ -226,11 +223,15 @@ function render_custom_reviews_tab_content() {
     echo '</div>';
 }
 
-
 add_action('init', function () {
+    // Fix: Check if WooCommerce is active
+    if (!class_exists('WooCommerce')) {
+        return;
+    }
+
     $setting = get_option('customer_reviews_settings');
     if(empty($setting['replace_woocommerce_reviews'])) {
-        return ; // Return early if the setting is not enabled
+        return; // Return early if the setting is not enabled
     }
     update_option('woocommerce_enable_reviews', 'no');
     update_option('woocommerce_enable_review_rating', 'no');
@@ -238,7 +239,6 @@ add_action('init', function () {
     update_option('woocommerce_review_rating_verification_label', 'no');
     update_option('woocommerce_review_rating_verification_required', 'no');
 });
-
 
 register_uninstall_hook(__FILE__, 'wp_customer_reviews_uninstall');
 function wp_customer_reviews_uninstall() {
@@ -250,15 +250,12 @@ function wp_customer_reviews_uninstall() {
 
     // Remove plugin options
     delete_option('customer_reviews_settings');
-
     delete_option('woocommerce_enable_reviews');
     delete_option('woocommerce_enable_review_rating');
     delete_option('woocommerce_review_rating_required');
     delete_option('woocommerce_review_rating_verification_label');
     delete_option('woocommerce_review_rating_verification_required');
-    delete_option('customer_reviews_settings');
-
-    
+    // Note: 'customer_reviews_settings' was deleted twice in original, removed duplicate
 
     // Remove user meta for column visibility
     $users = get_users(['fields' => 'ID']);
@@ -271,28 +268,28 @@ function wp_customer_reviews_uninstall() {
     delete_post_meta_by_key('_ctrw_enable_review_list');
 }
 
-
-
 /**
  * 1. Ensure WooCommerce Reviews Tab Exists
  */
 add_filter('woocommerce_product_tabs', 'ctrw_force_reviews_tab', 10);
 function ctrw_force_reviews_tab($tabs) {
+    if (!class_exists('WooCommerce')) {
+        return $tabs;
+    }
+
     $woocommerceSettings = get_option('ctrw_woocommerce_settings', array());
     if(isset($woocommerceSettings['show_on_product_pages']) && $woocommerceSettings['show_on_product_pages'] == 'on'){
       
-    
-
-    global $post;
-    
-    if (!is_product()) return $tabs;
-    
-    // Always show Reviews tab, even with 0 reviews
-    $tabs['reviews'] = array(
-        'title'    => __('Reviews', 'woocommerce'),
-        'priority' => 30,
-        'callback' => 'ctrw_custom_reviews_tab_content'
-    );
+        global $post;
+        
+        if (!is_product()) return $tabs;
+        
+        // Always show Reviews tab, even with 0 reviews
+        $tabs['reviews'] = array(
+            'title'    => __('Reviews', 'woocommerce'),
+            'priority' => 30,
+            'callback' => 'ctrw_custom_reviews_tab_content'
+        );
     }
     
     return $tabs;
@@ -302,10 +299,8 @@ function ctrw_force_reviews_tab($tabs) {
  * 2. Custom Reviews Tab Content
  */
 function ctrw_custom_reviews_tab_content() {
-
    $woocommerceSettings = get_option('customer_reviews_settings', array());
 
-   
    if(isset($woocommerceSettings['review_summary']) && $woocommerceSettings['review_summary'] == 'on'){
      echo do_shortcode('[wp_ctrw_summary]');
    }
@@ -317,5 +312,4 @@ function ctrw_custom_reviews_tab_content() {
    }else{
         echo do_shortcode('[wp_ctrw_lists]');
    }
-  
 }

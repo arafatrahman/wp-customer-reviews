@@ -4,16 +4,14 @@ jQuery(document).ready(function($) {
         $(this).attr('value', $(this).val());
     });
 
-      $('.reply-now').on('click', function() {
-
-      $('#reply-review-id').val($(this).data('review-id'));
-      $('#reply-review-author').text($(this).data('review-author'));
-      $('#reply-message').val($(this).data('reply-message') || '');
-      $('#cr-reply-popup').show();
-      });
+    $('.reply-now').on('click', function() {
+        $('#reply-review-id').val($(this).data('review-id'));
+        $('#reply-review-author').text($(this).data('review-author'));
+        $('#reply-message').val($(this).data('reply-message') || '');
+        $('#cr-reply-popup').show();
+    });
 
     $('.edit-review').on('click', function() {
-      
         $('#edit-review-id').val($(this).data('review-id'));
         $('#update-type').val($(this).data('update-type'));
         $('#edit-review-name').val($(this).data('review-author'));
@@ -36,7 +34,6 @@ jQuery(document).ready(function($) {
     });
 
     $('#update-customer-review').on('click', function(event) {
-        
         // Prevent the default form submission
         event.preventDefault();
        
@@ -53,14 +50,13 @@ jQuery(document).ready(function($) {
         let reviewRating = $('#edit-review-rating').val();
         let reviewTitle = $('#edit-review-title').val();
         let reviewPositionId = $('#edit-review-positionid').val();
-        
-
 
         $.ajax({
             url: ctrw_admin_ajax.ajax_url,
             method: 'POST',
             data: {
                 action: 'edit_customer_review',
+                nonce: ctrw_admin_ajax.nonce, // Added nonce for security
                 id: reviewId,
                 update_type: updateType,
                 name: reviewName,
@@ -83,7 +79,7 @@ jQuery(document).ready(function($) {
                     location.reload();
                 } else {
                     console.log(response.data);
-                    alert('Failed to update review: ' + response.data);
+                    alert('Failed to update review: ' + (response.data || 'Unknown error'));
                 }
             },
             error: function() {
@@ -92,13 +88,12 @@ jQuery(document).ready(function($) {
         });
     });
 
-      $('#close-reply-popup').on('click', function() {
-      $('#cr-reply-popup').hide();
-      });
+    $('#close-reply-popup').on('click', function() {
+        $('#cr-reply-popup').hide();
+    });
 
     $('#ctrw-import-form').on('submit', function(event) {
         event.preventDefault();
-
         
         let selectedPlugin = $('#ctrw_import_plugin').val();
         $.ajax({
@@ -106,6 +101,7 @@ jQuery(document).ready(function($) {
             method: 'POST',
             data: {
               action: 'ctrw_import_review_from_others',
+              nonce: ctrw_admin_ajax.nonce, // Added nonce for security
               ctrw_import_review: selectedPlugin,
            },
             success: function(response) {
@@ -113,8 +109,9 @@ jQuery(document).ready(function($) {
                 if (response.success) {
                     alert('Imports completed successfully.');
                     $('#ctrw-import-popup').hide();
-                   
-                } 
+                } else {
+                    alert(response.data.message || 'Import failed.');
+                }
             },
             error: function() {
                 alert('An error occurred during import.');
@@ -126,61 +123,60 @@ jQuery(document).ready(function($) {
         $('#ctrw-import-popup').hide();
     });
 
-      $('#reply-form').on('submit', function(event) {
-      event.preventDefault();
+    $('#reply-form').on('submit', function(event) {
+        event.preventDefault();
 
-      let reviewId = $('#reply-review-id').val();
-      let replyMessage = $('#reply-message').val();
+        let reviewId = $('#reply-review-id').val();
+        let replyMessage = $('#reply-message').val();
 
-      if (!replyMessage.trim()) {
-          alert('Reply message cannot be empty.');
-          return;
-      }
+        if (!replyMessage.trim()) {
+            alert('Reply message cannot be empty.');
+            return;
+        }
 
-      $.ajax({
-          url: ctrw_admin_ajax.ajax_url, 
-          method: 'POST',
-          data: {
-              action: 'save_review_reply',
-              review_id: reviewId,
-              reply_message: replyMessage
-          },
-          success: function(response) {
-              if (response.success) {
-                  alert('Reply submitted successfully.');
-                  $('#cr-reply-popup').hide();
-              location.reload();
-              } else {
-                  alert('Failed to submit reply: ' + response.data);
-              }
-          },
-          error: function() {
-              alert('An error occurred while submitting the reply.');
-          }
-      });
-      });
+        $.ajax({
+            url: ctrw_admin_ajax.ajax_url, 
+            method: 'POST',
+            data: {
+                action: 'save_review_reply',
+                nonce: ctrw_admin_ajax.nonce, // Added nonce for security
+                review_id: reviewId,
+                reply_message: replyMessage
+            },
+            success: function(response) {
+                if (response.success) {
+                    alert('Reply submitted successfully.');
+                    $('#cr-reply-popup').hide();
+                    location.reload();
+                } else {
+                    alert('Failed to submit reply: ' + (response.data || 'Unknown error'));
+                }
+            },
+            error: function() {
+                alert('An error occurred while submitting the reply.');
+            }
+        });
+    });
 
-      $('#select-all').on('click', function() {
-      let isChecked = $(this).prop('checked');
-      $('input[name=\"review_ids[]\"]').prop('checked', isChecked);
-      });
+    $('#select-all').on('click', function() {
+        let isChecked = $(this).prop('checked');
+        $('input[name=\"review_ids[]\"]').prop('checked', isChecked);
+    });
+
     $('#import-customer-reviews').on('click', function() {
-       
         $('#ctrw-import-popup').show();
     });
 
-
-
-      $('#ctrw-general-tab, #ctrw-review-form-tab, #ctrw-advanced-tab, #ctrw-shortcodes-tab').on('click', function(e) {
-    e.preventDefault();
-    let tabId = $(this).attr('id');
-    let tabName = '';
-    if (tabId === 'ctrw-general-tab') tabName = 'general';
-    else if (tabId === 'ctrw-review-form-tab') tabName = 'review_form';
-    else if (tabId === 'ctrw-advanced-tab') tabName = 'advanced';
-    else if (tabId === 'ctrw-shortcodes-tab') tabName = 'shortcodes';
-    $('#ctrw-active-tab').val(tabName);
-});
+    $('#ctrw-general-tab, #ctrw-review-form-tab, #ctrw-advanced-tab, #ctrw-shortcodes-tab').on('click', function(e) {
+        e.preventDefault();
+        let tabId = $(this).attr('id');
+        let tabName = '';
+        if (tabId === 'ctrw-general-tab') tabName = 'general';
+        else if (tabId === 'ctrw-review-form-tab') tabName = 'review_form';
+        else if (tabId === 'ctrw-advanced-tab') tabName = 'advanced';
+        else if (tabId === 'ctrw-shortcodes-tab') tabName = 'shortcodes';
+        $('#ctrw-active-tab').val(tabName);
+    });
 
     $('#review_display_type').on('change', function() {
         var infoText = '';
@@ -198,37 +194,33 @@ jQuery(document).ready(function($) {
         $('#review_display_info').text(infoText);
     });
 
-
-        $('#ctrw-form-settings').on('submit', function(e) {
-            e.preventDefault();
-            
-            // Get form data
-            var formData = $(this).serialize();
-            
-            // Add security nonce using your existing object
-            formData += '&security=' + ctrw_admin_ajax.nonce;
-            
-            // Add action
-            formData += '&action=ctrw_save_settings';            
-            // AJAX request
-            $.ajax({
-                type: 'POST',
-                url: ctrw_admin_ajax.ajax_url, // Note: ajax_url instead of ajaxurl
-                data: formData,
-                success: function(response) {
-                   
+    $('#ctrw-form-settings').on('submit', function(e) {
+        e.preventDefault();
+        
+        // Get form data
+        var formData = $(this).serialize();
+        
+        // Add security nonce using your existing object
+        formData += '&security=' + ctrw_admin_ajax.nonce;
+        
+        // Add action
+        formData += '&action=ctrw_save_settings';            
+        // AJAX request
+        $.ajax({
+            type: 'POST',
+            url: ctrw_admin_ajax.ajax_url, 
+            data: formData,
+            success: function(response) {
+                if(response.success) {
                     $('#ctrw-success-msg').fadeIn().delay(2000).fadeOut();
-                
+                } else {
+                    $('#ctrw-error-msg').fadeIn().delay(2000).fadeOut();
                 }
-            });
+            },
+            error: function() {
+                $('#ctrw-error-msg').fadeIn().delay(2000).fadeOut();
+            }
         });
+    });
 
-
-  });
-
-
-
-
-
-// Example usage: Add this to an element in your HTML
-// <a href="#" onclick="showTab(event, 'general')">General</a>
+});

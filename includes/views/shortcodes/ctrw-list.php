@@ -3,17 +3,17 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-// Get all approved reviews
-$all_reviews = (new CTRW_Review_Model())->get_reviews('approved');
-
-// Filter reviews for current page/product
-$filtered_reviews = [];
+// Get current post ID
 $current_post_id = get_queried_object_id();
-foreach ($all_reviews as $review) {
-    if ($review->positionid == $current_post_id) {
-        $filtered_reviews[] = $review;
-    }
-}
+
+// Fix for Issue #26: Inefficient Review Filtering
+// Fetch only reviews for the current post instead of all reviews
+$post_reviews = (new CTRW_Review_Model())->get_reviews_by_positionid($current_post_id);
+
+// Ensure we only show approved reviews
+$filtered_reviews = array_filter($post_reviews, function($review) {
+    return $review->status === 'approved';
+});
 
 // Pagination settings
 $reviews_per_page = get_option('customer_reviews_settings')['reviews_per_page'] ?? 10;
@@ -26,7 +26,7 @@ $reviews = array_slice($filtered_reviews, $offset, $reviews_per_page);
 
 
 <div class="customer-reviews-form-container">
-    <div id="reviews-container" data-post-id="<?php echo $current_post_id; ?>">
+    <div id="reviews-container" data-post-id="<?php echo intval($current_post_id); ?>">
         <div class="review-list">
             <?php if (!empty($reviews)) : ?>
                 <?php foreach ($reviews as $review) : ?>
@@ -52,20 +52,21 @@ $reviews = array_slice($filtered_reviews, $offset, $reviews_per_page);
                     
                     <div class="review-author-details">
                         <span class="review-author">
-                            Posted By <?= esc_html($review->name); ?>
+                            <?php esc_html_e('Posted By', 'ctrw-reviews'); ?> <?= esc_html($review->name); ?>
                             <?php if ($show_city && !empty($review->city)) echo ', ' . esc_html($review->city); ?>
                             <?php if ($show_state && !empty($review->state)) echo ', ' . esc_html($review->state); ?>
                         </span>
                         <div class="review-date">
-                            Post Date<?= $include_time ? '/Time' : '' ?>: <?= esc_html($formatted_date); ?>
+                            <?php echo ($include_time) ? esc_html__('Post Date/Time:', 'ctrw-reviews') : esc_html__('Post Date:', 'ctrw-reviews'); ?> 
+                            <?= esc_html($formatted_date); ?>
                         </div>
                     </div>
 
                     <div class="review-item" style="background-color: <?= esc_attr($settings['comment_box_fill_color'] ?? '#f5f5f5'); ?>;">
                         <div class="review-header">
                             <span class="stars">
-                                <?= str_repeat('<span class="star filled">★</span>', $review->rating); ?>
-                                <?= str_repeat('<span class="star empty">★</span>', 5 - $review->rating); ?>
+                                <?= str_repeat('<span class="star filled">★</span>', intval($review->rating)); ?>
+                                <?= str_repeat('<span class="star empty">★</span>', 5 - intval($review->rating)); ?>
                             </span>
                             <?php if ($show_title && !empty($review->title)) : ?>
                                 <div class="review-title"><?= esc_html($review->title); ?></div>
@@ -82,7 +83,7 @@ $reviews = array_slice($filtered_reviews, $offset, $reviews_per_page);
                         
                         <?php if (!empty($review->admin_reply)) : ?>
                             <div class="admin-response">
-                                <strong>Author Response</strong>
+                                <strong><?php esc_html_e('Author Response', 'ctrw-reviews'); ?></strong>
                                 <p><?= esc_html($review->admin_reply); ?></p>
                             </div>
                         <?php endif; ?>
@@ -92,7 +93,7 @@ $reviews = array_slice($filtered_reviews, $offset, $reviews_per_page);
                 <?php if ($total_pages > 1) : ?>
                     <div class="reviews-pagination">
                         <?php if ($current_page > 1) : ?>
-                            <a href="#" class="prev-page" data-page="<?= $current_page - 1; ?>">« Previous</a>
+                            <a href="#" class="prev-page" data-page="<?= $current_page - 1; ?>"><?php esc_html_e('« Previous', 'ctrw-reviews'); ?></a>
                         <?php endif; ?>
                         
                         <?php for ($i = 1; $i <= $total_pages; $i++) : ?>
@@ -104,12 +105,12 @@ $reviews = array_slice($filtered_reviews, $offset, $reviews_per_page);
                         <?php endfor; ?>
                         
                         <?php if ($current_page < $total_pages) : ?>
-                            <a href="#" class="next-page" data-page="<?= $current_page + 1; ?>">Next »</a>
+                            <a href="#" class="next-page" data-page="<?= $current_page + 1; ?>"><?php esc_html_e('Next »', 'ctrw-reviews'); ?></a>
                         <?php endif; ?>
                     </div>
                 <?php endif; ?>
             <?php else : ?>
-                <div class="no-reviews-message">No reviews found for this page.</div>
+                <div class="no-reviews-message"><?php esc_html_e('No reviews found for this page.', 'ctrw-reviews'); ?></div>
             <?php endif; ?>
         </div>
     </div>
