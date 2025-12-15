@@ -579,7 +579,8 @@ class Review_Controller {
         }
         
         $current_id = isset($post->ID) ? $post->ID : 0;
-        $reviews = (new CTRW_Review_Model())->get_review_by_id($current_id);
+      //  $reviews = (new CTRW_Review_Model())->get_review_by_id($current_id);
+        $reviews = (new CTRW_Review_Model())->get_reviews_by_positionid($current_id);
         
         // Ensure $reviews is treated correctly if get_review_by_id returns single object vs array
         // get_review_by_id now returns ONE row (object). 
