@@ -1,0 +1,438 @@
+.customer-reviews-form-container {
+   /* max-width: 600px;
+    margin: auto; */
+    padding: 0px; 
+    border-radius: 8px;
+    margin-top: 5%;
+}
+
+#customer-reviews-form {
+     padding-top: 0px;
+}
+
+h3 {
+    text-align: center;
+    font-size: 18px;
+    margin-bottom: 15px;
+}
+
+.form-group {
+    margin-bottom: 10px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 15px;
+}
+
+.customer-reviews-form-container .form-group input,
+.customer-reviews-form-container .form-group textarea  {
+    width: 100%;
+    border: 1px solid #d1d1d1;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.07);
+    padding: 4px 10px;
+    padding-top: 4px;
+    padding-right: 10px;
+    padding-bottom: 4px;
+    padding-left: 10px;
+    line-height: 2;
+    height: 40px;
+}
+
+.customer-reviews-form-container textarea {
+    min-height: 125px;
+}
+
+.rating {
+            display: flex;
+            flex-direction: row-reverse;
+            justify-content: start;
+            font-size: 24px;
+            color: #ccc; /* Default star color */
+            margin-top: -10px;
+        }
+
+        .rating input {
+            display: none;
+        }
+
+        .rating label {
+            cursor: pointer;
+            transition: color 0.2s;
+            font-size: 32px;
+        }
+
+        .review-author{
+            font-size: 16px;
+             font-weight: bold;
+        }
+
+
+
+
+
+
+.review-item {
+   
+    padding: 15px 28px 10px 28px;
+    margin-bottom: 10px;
+    margin-top: 10px;
+    border: 1px solid #d1d1d1;
+    border-radius: 8px;
+    margin-bottom: 30px;
+}
+
+.review-header {
+    display: flex;
+    align-items: center;
+    font-size: 16px;
+    font-weight: bold;
+}
+.review-title {
+    padding-left: 20px;
+    padding-top: 7px;
+}
+.review-content {
+    padding-top: 1%;
+}
+
+.review-content p {
+    margin: 10px 0;
+}
+.review-date {
+    font-size: 14px;
+    line-height: 16px;
+}
+
+.review-actions {
+    font-size: 14px;
+    display: flex;
+    gap: 10px;
+}
+
+.like-button, .dislike-button {
+    cursor: pointer;
+    padding: 5px;
+}
+
+.admin-response {
+    background: #f7f7f7;
+    padding: 10px;
+    border-left: 3px solid #ff6600;
+    margin-top: 10px;
+    font-size: 14px;
+}
+
+.stars {
+    display: inline-flex;
+    align-items: center;
+    font-size: 16px;
+    line-height: 32px;
+}
+
+.star {
+    font-size: 28px;
+    transition: color 0.2s ease-in-out;
+}
+
+.star.filled {
+    color: gold; /* Yellow for selected stars */
+}
+
+.star.empty {
+    color: lightgray; /* Gray for unselected stars */
+}
+
+
+
+.customer-reply {
+    margin-top: 15px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    background-color: #f9f9f9;
+}
+
+.customer-reply strong {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 14px;
+    color: #333;
+}
+
+.customer-reply form {
+    display: flex;
+    flex-direction: column;
+}
+
+.customer-reply textarea {
+    width: 96%;
+    padding: 8px;
+    margin-bottom: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    resize: vertical;
+    font-size: 14px;
+}
+
+.customer-reply button {
+    align-self: flex-start;
+    padding: 8px 15px;
+    background-color: #0073aa;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.customer-reply button:hover {
+    background-color: #005177;
+}
+
+.ctrw-form-heading {
+font-size: 18pt;
+line-height: 36pt;
+}
+
+
+
+
+
+
+
+
+.floating-reviews-container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 9999;
+    font-family: Arial, sans-serif;
+}
+
+.floating-reviews-toggle {
+    background: #2c3e50;
+    color: white;
+    padding: 10px 15px;
+    border-radius: 5px 5px 0 0;
+    cursor: pointer;
+    text-align: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    transition: all 0.3s ease;
+}
+
+.floating-reviews-toggle:hover {
+    background: #1a252f;
+}
+
+.floating-reviews-content {
+    display: none;
+    width: 300px;
+    max-height: 400px;
+    overflow-y: auto;
+    background: white;
+    border-radius: 5px 0 5px 5px;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.2);
+}
+
+.floating-reviews-container.active .floating-reviews-content {
+    display: block;
+}
+
+.floating-reviews-header {
+    background: #3498db;
+    color: white;
+    padding: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+.floating-reviews-header h3 {
+    margin: 0;
+    font-size: 16px;
+}
+
+.floating-reviews-close {
+    cursor: pointer;
+    font-size: 20px;
+    line-height: 1;
+}
+
+.floating-review-list {
+    padding: 10px;
+}
+
+.floating-review-item {
+    margin-bottom: 15px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #eee;
+}
+
+.floating-review-item:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.floating-review-author-details {
+    font-size: 12px;
+    color: #666;
+    margin-bottom: 5px;
+}
+
+.floating-review-date {
+    font-size: 11px;
+    color: #999;
+}
+
+.floating-review-header {
+    margin-bottom: 8px;
+}
+
+.floating-review-title {
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.floating-stars {
+    display: inline-block;
+    margin-bottom: 5px;
+}
+
+.floating-star {
+    font-size: 16px;
+}
+
+.floating-star.filled {
+    color: #f39c12;
+}
+
+.floating-star.empty {
+    color: #ccc;
+}
+
+.floating-review-content {
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.floating-admin-response {
+    margin-top: 10px;
+    padding: 8px;
+    background: #f8f9fa;
+    border-left: 3px solid #3498db;
+    font-size: 12px;
+}
+
+.floating-admin-response strong {
+    display: block;
+    margin-bottom: 3px;
+    color: #3498db;
+}
+
+
+ .ctrw_reviews-container {
+            max-width: 600px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .ctrw_reviews-slider {
+            display: flex;
+            transition: transform 0.5s ease-in-out;
+        }
+        
+        .ctrw_review {
+            min-width: 100%;
+            padding: 25px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+        }
+        
+        .ctrw_review-header {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 15px;
+        }
+        
+        .ctrw_review-author-details {
+            margin-bottom: 10px;
+        }
+        
+        .ctrw_review-author {
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .ctrw_review-date {
+            color: #666;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+        
+        .ctrw_stars {
+            color: #FFD700;
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+        
+        .ctrw_star.filled {
+            color: #FFD700;
+        }
+        
+        .ctrw_star.empty {
+            color: #ddd;
+        }
+        
+        .ctrw_review-title {
+            font-weight: bold;
+            font-size: 18px;
+            margin: 10px 0;
+        }
+        
+        .ctrw_review-content {
+            line-height: 1.5;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .ctrw_admin-response {
+            background-color: #f8f8f8;
+            padding: 10px;
+            border-left: 3px solid #0073aa;
+            margin-top: 15px;
+        }
+        
+        .ctrw_admin-response strong {
+            color: #0073aa;
+        }
+        
+        .ctrw_controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .ctrw_control-btn {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ccc;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .ctrw_control-btn.ctrw_active {
+            background: #555;
+        }

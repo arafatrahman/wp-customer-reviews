@@ -1,0 +1,168 @@
+  /* ========== Slider Container ========== */
+    .ctrw-slider-container {
+        max-width: 1200px;
+        margin: auto;
+        padding: 40px 20px;
+        position: relative;
+        overflow: hidden;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* ========== Slides Wrapper ========== */
+    .ctrw-slider-slides {
+        display: flex;
+        transition: transform 0.4s ease-in-out;
+        gap: 20px;
+    }
+
+    /* ========== Each Slide ========== */
+    .ctrw-slider-slide {
+        min-width: calc(100% / var(--horizontal-count, 3) - 20px);
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        padding: 20px;
+        box-sizing: border-box;
+        flex-shrink: 0;
+        transition: transform 0.3s;
+    }
+
+    /* ========== Card Content ========== */
+    .ctrw-slider-card {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .ctrw-slider-meta {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .ctrw-reviewer-avatar {
+        width: 40px;
+        height: 40px;
+        background: #0073aa;
+        color: #fff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 16px;
+    }
+
+    .ctrw-slider-author-info {
+        flex-grow: 1;
+        font-size: 14px;
+        color: #333;
+    }
+
+    .ctrw-slider-author-name {
+        font-weight: bold;
+    }
+
+    .ctrw-slider-author-location,
+    .ctrw-slider-date {
+        font-size: 12px;
+        color: #666;
+    }
+
+    .ctrw-slider-rating {
+        color: #FFC107;
+        font-size: 18px;
+    }
+
+    .ctrw-slider-star {
+        margin-right: 2px;
+    }
+
+    .ctrw-slider-title {
+        font-size: 16px;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .ctrw-slider-content {
+        max-width: 225px;
+    }
+
+    .ctrw-slider-content p {
+        font-size: 14px;
+        line-height: 1.6;
+        color: #444;
+        margin: 0;
+    }
+
+    .ctrw-slider-response {
+        margin-top: 10px;
+        border-left: 4px solid #0073aa;
+        padding-left: 12px;
+        font-size: 13px;
+        background: #f9f9f9;
+        padding: 10px;
+        border-radius: 6px;
+    }
+
+    .ctrw-slider-response-label {
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+
+    /* ========== Slider Controls ========== */
+    .ctrw-slider-controls {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 25px;
+        gap: 10px;
+    }
+
+    .ctrw-slider-prev,
+    .ctrw-slider-next {
+        background: #0073aa;
+        color: #fff;
+        border: none;
+        border-radius: 50%;
+        padding: 10px;
+        cursor: pointer;
+        transition: background 0.3s ease;
+    }
+
+    .ctrw-slider-prev:hover,
+    .ctrw-slider-next:hover {
+        background: #005f8d;
+    }
+
+    /* ========== Pagination Dots ========== */
+    .ctrw-slider-dots {
+        display: flex;
+        gap: 6px;
+    }
+
+    .ctrw-slider-dot {
+        width: 10px;
+        height: 12px;
+        background: #ccc;
+        border-radius: 50%;
+        border: none;
+        cursor: pointer;
+    }
+
+    .ctrw-slider-dot.ctrw-slider-active {
+        background: #0073aa;
+    }
+
+    /* ========== Responsive (Tablet & Mobile) ========== */
+    @media (max-width: 992px) {
+        .ctrw-slider-slide {
+            min-width: calc(100% / min(var(--horizontal-count, 3), 2) - 10px);
+        }
+    }
+
+    @media (max-width: 600px) {
+        .ctrw-slider-slide {
+            min-width: 100%;
+        }
+    }
